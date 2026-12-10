@@ -13,7 +13,7 @@
         "Mihai-LeanZero/ERNIE-5.5-Flash-Preview-MLX-LeanZero"
       ],
       "requires_mlx_serve": ">=26.11.4",
-      "fixture": "none"
+      "fixture": "in-tree"
     },
     {
       "name": "hy4f",

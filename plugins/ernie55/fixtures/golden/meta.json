@@ -1,0 +1,109 @@
+{
+ "created_utc": "2026-12-10T13:30:54+00:00",
+ "reference": {
+  "repo": "Mihai-LeanZero/ERNIE-5.5-Flash-Preview-MLX-LeanZero",
+  "file": "ernie5_5_mlx/ernie5_5_moe.py",
+  "sha256": "cff75fccb16d064eedc0d7531ba8c5257ed74745138acfa39df8caf089001da9",
+  "manifest_files": {
+   "ernie5_5_mlx/_mlx_compat.py": "928b84c369402a23dcf172d7f337101093a8c14b0b3663a3b967d47e65626a11",
+   "ernie5_5_mlx/cache_rollback.py": "e2810624011b7adbbb9de48b8b4437577e16c4a85a034f48662d911e0a827a90",
+   "ernie5_5_mlx/split_ops.py": "41ee7427e0424865ea74c9281f32c1a7374d94fed0670a58a86b0d8f2e4b7096",
+   "ernie5_5_mlx/fused_prefill_attention.py": "ae07e6901e2641be298d89705c89958866d558017b23339a2c94fba114ef8601",
+   "ernie5_5_mlx/splitk_decode_attention.py": "f0a06edf285d5ec399a394a4509a52cb6df378aaaab538bde1cb83ab6ff1b9eb",
+   "ernie5_5_mlx/ernie5_5_kernels.py": "cc2f8cf0a3229ab3aeb1582a07fe9268c40c4f7d237e375e4e0004334724084d",
+   "ernie5_5_mlx/ernie5_5_moe.py": "cff75fccb16d064eedc0d7531ba8c5257ed74745138acfa39df8caf089001da9",
+   "ernie5_5_mlx/deepseek_v4.py": "239560ea580175c03feab48665cc061a210f879e0d8bf5797e9ea044dca00635",
+   "ernie5_5_mlx/deepseek_v4_cache.py": "9016f2045d9326a2ed809bf4dda1b8f786be3fbca27dda5d8f640ad6b52a63a0",
+   "ernie5_5_mlx/deepseek_v4_hyper_connection.py": "f680692d1a62e18152b3387f2408cae9f21e18419b4812283f7b0efcfdfd71a7",
+   "ernie5_5_mlx/deepseek_v4_rollback.py": "0b50f3f98173aa7f4385f305805f2a37a72176b383c39f43a5a70674e92ecd27",
+   "ernie5_5_mlx/deepseek_v4_switch.py": "d44b1cf4d86a4bbc48d94cc77c7af54cc83f60ef7557a5e1edef2ee6adda5b49",
+   "ernie5_5_mlx/deepseek_v4_verify.py": "75d767cf78362556cf312c7f04455cf7cf3fb9589ff0902401ad2218d62a35c9",
+   "ernie5_5_mlx/deepseek_v4_verify_attention.py": "d47d592b07842cbc563f2d613da1f595db1f4d0e589de9570f94d03b47bac388",
+   "ernie5_5_mlx/deepseek_v4_verify_qmv.py": "838d0dc4eacef78394c1c179ae44df4f0bb7c05bbe432b47fa479848c355228f"
+  }
+ },
+ "fixture": {
+  "config_sha256": "27853fbe8050314bbaca86c6ad28eea65d7d5daf6fcf2c6ec3c13c3aef384e21",
+  "model_sha256": "c787d09d0f8509d1812b816e7a8302c81051617167ce7f7a407c66fd69da1358",
+  "geometry": {
+   "model_type": "ernie5_5_moe",
+   "vocab_size": 64,
+   "hidden_size": 256,
+   "intermediate_size": 128,
+   "num_hidden_layers": 4,
+   "num_attention_heads": 4,
+   "head_dim": 512,
+   "q_lora_rank": 128,
+   "o_groups": 2,
+   "o_lora_rank": 128,
+   "sliding_window": 128,
+   "compress_ratios": [
+    128,
+    128,
+    128,
+    -2
+   ],
+   "hc_mult": 4,
+   "hc_sinkhorn_iters": 20,
+   "hc_eps": 1e-06,
+   "moe_intermediate_size": 128,
+   "moe_latent_size": 128,
+   "n_routed_experts": 8,
+   "n_shared_experts": 1,
+   "num_experts_per_tok": 8,
+   "first_k_dense_replace": 1,
+   "norm_topk_prob": true,
+   "routed_scaling_factor": 3.0,
+   "activation_situ_beta": 4.0,
+   "activation_situ_linear_beta": 25.0,
+   "hybrid_mla_num_attention_heads": 4,
+   "hybrid_mla_kv_lora_rank": 512,
+   "hybrid_mla_qk_nope_head_dim": 192,
+   "hybrid_mla_qk_rope_head_dim": 64,
+   "hybrid_mla_v_head_dim": 256,
+   "index_n_heads": 4,
+   "index_head_dim": 128,
+   "index_topk": 2048,
+   "rope_theta": 8000000.0,
+   "compress_rope_theta": 160000.0,
+   "max_position_embeddings": 1048576,
+   "rope_scaling": {
+    "type": "yarn",
+    "factor": 16.0,
+    "original_max_position_embeddings": 65536,
+    "beta_fast": 32.0,
+    "beta_slow": 1.0
+   },
+   "rms_norm_eps": 1e-06,
+   "tie_word_embeddings": false,
+   "multimax": "lm_head",
+   "bos_token_id": 1,
+   "eos_token_id": 2,
+   "hidden_act": "situ",
+   "scoring_func": "sigmoid",
+   "topk_method": "noaux_tc",
+   "n_group": 1,
+   "topk_group": 1,
+   "routed_scaling_factor_learnable": true
+  },
+  "note": "parity_gate.zig verifies the fixture it serves against these two sha256s"
+ },
+ "ids": {
+  "seed": 201527,
+  "ID_LO": 16,
+  "prompt_short": 130,
+  "prompt_long": 2200
+ },
+ "decode_id": 30,
+ "indexer_engagement": {
+  "at_130": "inert (0 attended-row gathers \u2014 the gate is closed)",
+  "at_2200": "1 attended-row gathers, S up to 2200",
+  "decode_step": "engaged at S=2201"
+ },
+ "determinism": "130 block re-run bit-identical on a fresh model",
+ "env": {
+  "mlx": "0.32.5",
+  "mlx_lm": "0.32.2",
+  "python": "3.12.12"
+ }
+}

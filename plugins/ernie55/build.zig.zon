@@ -7,6 +7,8 @@
     .paths = .{
         "build.zig", "build.zig.zon", "plugin.zig", "config.zig", "README.md", "plugin.json", "NOTICE", "LICENSE-APACHE-2.0", "parity.sh",
         "ops.zig", "rope.zig", "weights.zig", "hc.zig", "attn.zig", "dsa.zig", "state.zig",
-        "moe.zig", "dspark.zig", "model.zig", "parity.zig",
+        "moe.zig", "dspark.zig", "model.zig", "parity.zig", "policy.zig",
+        "fixture.zig", "gpu_fixtures.zig", "quant_diff_test.zig", "parity_gate.zig", "dump_fixture.zig",
+        "fixtures",
     },
 }

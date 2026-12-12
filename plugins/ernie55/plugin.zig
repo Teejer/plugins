@@ -20,6 +20,7 @@ const moe = @import("moe.zig");
 const attn = @import("attn.zig");
 const policy = @import("policy.zig");
 const dsa_mod = @import("dsa.zig");
+const fixture = @import("fixture.zig");
 
 /// Shown at install and in Settings.
 pub const version = "0.2.0";
@@ -1540,9 +1541,14 @@ fn appendHistory(ld: *Loaded, slot: *Slot, tokens: []const u32) !void {
     try slot.history.appendSlice(gpa, tokens);
 }
 
-/// No tiny loadable pack is committed yet (the parity toy lives outside this repo; see
-/// parity.sh): conformance runs against a real pack via `scripts/check.sh --model`.
+/// The tiny pack the conformance suite runs (`fixture.zig`): a seeded pack at the fixture geometry,
+/// both layer kinds, dense F32, headless (no dspark) — no committed pack, no real pack needed.
 pub fn conformanceFixture(a: std.mem.Allocator) !kit.sdk.fixture.Fixture {
-    _ = a;
-    return error.NoFixture;
+    return fixture.conformanceFixture(a);
+}
+
+test {
+    _ = @import("fixture.zig");
+    _ = @import("quant_diff_test.zig");
+    _ = @import("parity_gate.zig");
 }

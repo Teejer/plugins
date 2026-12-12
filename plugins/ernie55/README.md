@@ -135,6 +135,38 @@ bit-identical across row counts (kernel tiling changes the reduction order; the 
 is), so a greedy reply can flip on a near-tie token between solo and batched runs (and between a
 resumed and a cold prefix). The batched trunk itself matches serial to ~2e-7 in the F32 toy parity.
 
+## Testing
+
+- `zig build test` — the kit's MLX-free step (config.zig).
+- `zig build mlx-free-test` (CI's `test_step`) — the kit's step plus the plugin-rooted MLX-free
+  tests: the fixture's own checks (the config parses with both layer kinds and the YaRN block,
+  every tensor the loader binds is present at its shape, the safetensors byte count, the gate
+  arithmetic), plus the policy and rope tests.
+- `zig build check` — the dylib root and the GPU tests analysed, nothing emitted (no MLX needed).
+- `zig build gpu-test -Dmlx-lib=<dir>` — the GPU tests against the server's own MLX (the directory
+  holding its `libmlx.dylib`/`libmlxc.dylib`, the kit's pin), one process at a time;
+  `-Dgpu-filter=<text>` narrows to the tests whose names hold the text. Two tests:
+  - `quant diff` — the dense-vs-quant differential: the same weights through the dense arm and
+    the affine-quantized arm, the quantized triples vs the same triples dequantized back (a
+    kernel/binding error is O(1), quantization noise is not). Bars pinned beside the measured
+    noise (max diff 1e-4, cos 0.9999).
+  - `parity gate` — the fixture's dense F32 arm against logits RECORDED ONCE from the sha-pinned
+    LeanZero reference (`fixtures/golden/`, recorded by `tools/dump_fixtures.py`; the reference's
+    provenance + the fixture's sha256s in `meta.json`, verified at runtime — stale goldens fail by
+    name). cos AND rms + per-row rms extremes + decisive-row argmax agreement acquitted only by
+    the reference's own top-2 margin, at 130 (closed HCA group) / 2200 (crosses the DSA indexer
+    gate) / decode-through-state. Bars pinned beside the measured noise (min_cos 0.99999, rms
+    ratio 0.001).
+- `mlx-serve plugin check <dylib>` — the conformance suite on the in-tree fixture
+  (`fixture.zig`: a seeded tiny pack, both layer kinds, dense F32, headless), no `--model` needed.
+  The fixture's geometry is parameterized (decision D1 — `fixture.zig`'s `Geometry`); the goldens
+  are recorded against the confirmed default and the gate verifies the fixture's bytes at runtime.
+- Re-recording the goldens (geometry change, reference bump — never to widen a bar):
+  `zig build dump-fixture` → `./zig-out/bin/ernie55-dump-fixture <export-dir>` →
+  `~/src/sophon-v2-mlx/venv/bin/python3 tools/dump_fixtures.py --out fixtures/golden --export-dir <export-dir>`
+  (read-only mlx venv, mlx 0.32.5 + mlx_lm 0.32.2; the reference package under
+  `--ref-dir`, sha-pinned; nothing is installed).
+
 ## Not supported
 
 - Draft trees, layer capture, vision.

@@ -5,7 +5,8 @@
   "version": "0.1.0",
   "summary": "Amazon Ergo 1.1T MoE (256 routed relu2 experts + shared expert, hybrid sliding/global attention) from MLX iQ packs, with batched decode and DSpark drafter support.",
   "models": [
-    "Amazon Ergo MLX packs (model_type ergo), e.g. Ergo-1.1T-MLX-iQ458"
+    "Amazon Ergo MLX packs (model_type ergo), e.g. Ergo-1.1T-MLX-iQ458",
+    "teejer/Ergo-1.1T-MLX-GPTQ512K-v2 (BF16-GPTQ 512K, 5-bit attn/shared)"
   ],
   "requires_mlx_serve": ">=26.11.3",
   "fixture": "kit",

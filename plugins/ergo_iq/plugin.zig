@@ -92,7 +92,7 @@ const quant = struct {
         const num = cols * 32;
         if (in_dim == 0 or num % in_dim != 0) return null;
         const bits = num / in_dim;
-        if (bits != 2 and bits != 3 and bits != 4 and bits != 8) return null;
+        if (bits != 2 and bits != 3 and bits != 4 and bits != 5 and bits != 6 and bits != 8) return null;
         return .{ .bits = bits, .group_size = gs, .mode = .affine };
     }
 };
@@ -297,7 +297,7 @@ fn loadModel(ctx: *const abi.LoadCtx) !*Model {
     const m = try gpa.create(Model);
     errdefer gpa.destroy(m);
     m.* = .{
-        .base = .{ .weights = undefined, .shared = block.Shared.init(c.rms_norm_eps, c.rms_norm_eps), .a = gpa, .s = .{ .ctx = ctx.stream.ctx } },
+        .base = .{ .weights = .{}, .shared = block.Shared.init(c.rms_norm_eps, c.rms_norm_eps), .a = gpa, .s = .{ .ctx = ctx.stream.ctx } },
         .cfg = c.*,
     };
     errdefer m.release();

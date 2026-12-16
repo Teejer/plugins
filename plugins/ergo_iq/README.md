@@ -31,3 +31,13 @@ Ergo; this plugin is the loader.
   undersized machines).
 - Chat-mode thinking channel is fragile at 3-bit (occasional repetition loops
   after turn end); completions are stable. Repetition penalties help.
+- Sampling: Amazon recommends temperature 1.0 / top_p 0.99 (the post-training
+  regime; measured cleanest for prose continuations on our packs). For agent
+  sessions (e.g. OpenCode) temperature 0.8 is the more reliable default —
+  tool-call naming and reasoning stay on-rails more consistently.
+- Tool-name drift (known issue): Ergo was trained with a `bash` tool; most
+  harnesses now name it `shell`. At temperature 1.0 the model sporadically
+  emits the legacy `bash` name, which harnesses without a rename-repair
+  reject with `No tool named "bash"`. Temperature 0.8 makes the in-context
+  `shell` name win consistently. Verified not a plugin/pack defect: tool
+  calls succeed at 0 / 0.8 / 1.0 in isolated API tests.

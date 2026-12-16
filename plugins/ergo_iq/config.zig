@@ -176,6 +176,39 @@ pub fn parse(dir: *const abi.PackDir, config_json: abi.Str, settings_json: abi.S
     if (!(r.rope_theta > 1) or !(r.rope_theta < 1e9))
         return abi.Verdict.refuse(.failed, "ergo: rope_theta out of range");
 
+    // Advertised context ceiling: the full 1M positions need ~64 GiB of KV
+    // on top of ~433 GiB of weights, which exceeds the 480 GiB wired
+    // ceiling of the 512 GB machines this pack targets (the app binary
+    // reserves for the advertised cap without memory-capping and is
+    // OOM-killed mid-load). Derive a safe cap from the pack's own total
+    // size: 480 GiB budget - pack - 30 GiB reserve, divided by the
+    // per-token KV cost of the global layers. Falls back to 256K.
+    var context_cap: u64 = r.max_position_embeddings;
+    {
+        const global_layers: u64 = if (r.global_attention_every_n_layers > 0)
+            @as(u64, r.num_hidden_layers / r.global_attention_every_n_layers)
+        else
+            @as(u64, r.num_hidden_layers);
+        const kv_per_token: u64 = global_layers * 2 * @as(u64, r.num_key_value_heads) * @as(u64, r.head_dim) * 2;
+        var pack_bytes: u64 = 0;
+        var ibuf: [1 << 20]u8 = undefined;
+        var iwhy: abi.Verdict = .{};
+        if (dir.readFile("model.safetensors.index.json", &ibuf, &iwhy)) |bytes| {
+            const Idx = struct { metadata: struct { total_size: u64 = 0 } };
+            if (std.json.parseFromSlice(Idx, gpa, bytes, .{ .ignore_unknown_fields = true })) |idx| {
+                pack_bytes = idx.value.metadata.total_size;
+            } else |_| {}
+        }
+        const budget: u64 = 480 * 1024 * 1024 * 1024;
+        const reserve: u64 = 30 * 1024 * 1024 * 1024;
+        if (pack_bytes > 0 and kv_per_token > 0 and budget > pack_bytes + reserve) {
+            const by_memory = (budget - pack_bytes - reserve) / kv_per_token;
+            context_cap = @min(context_cap, by_memory & ~@as(u64, 1023));
+        } else {
+            context_cap = @min(context_cap, 262144);
+        }
+    }
+
     var p: abi.Parsed = .{
         .caps = .{
             // The batched tick is written (per-slot rope + appendRows KV reads in
@@ -203,7 +236,7 @@ pub fn parse(dir: *const abi.PackDir, config_json: abi.Str, settings_json: abi.S
         .num_experts_per_tok = r.num_experts_per_tok,
         .moe_intermediate_size = r.moe_intermediate_size,
         .max_position_embeddings = r.max_position_embeddings,
-        .context_cap = r.max_position_embeddings,
+        .context_cap = context_cap,
         .act_dtype = .bf16,
         .model_type = abi.Str.of(model_types[0]),
     };
@@ -328,7 +361,8 @@ test "ergo config: the shipped config parses, and the hybrid/dense layout is der
     try testing.expectEqual(@as(u32, 8), c.num_experts_per_tok);
     try testing.expect(p.caps.moe);
     try testing.expect(p.caps.long_ctx);
-    try testing.expectEqual(@as(u64, 1048576), p.shell.context_cap);
+    // No index.json in the fixture -> fallback cap (see parse).
+    try testing.expectEqual(@as(u64, 262144), p.shell.context_cap);
     try testing.expectEqual(@as(i64, 2), p.shell.bos);
     try testing.expectEqual(@as(u32, 1), p.shell.eos[0]);
 
